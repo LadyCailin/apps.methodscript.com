@@ -1,9 +1,12 @@
 import { ResponseObject } from "../utils/ResponseObject";
 import * as Models from "../../models/Api";
+import * as os from "os";
+import * as path from "path";
 const { BlobServiceClient } = require("@azure/storage-blob");
 const { TableClient } = require("@azure/data-tables");
 const util = require('util');
-const exec = util.promisify(require("child_process").exec);
+const execFile = util.promisify(require("child_process").execFile);
+const sourceRepo = path.join(os.homedir(), "repo");
 
 const connStr: string | undefined = process.env.AzureBlobStoreConnectionString;
 const runningLocal: boolean = ("true" === process.env.RunningLocal) || false;
@@ -17,20 +20,16 @@ if (typeof (connStr) !== 'undefined' && connStr !== null && connStr !== "") {
 	blobServiceClient = BlobServiceClient.fromConnectionString(connStr);
 	tableClient = TableClient.fromConnectionString(connStr, "BuildInfo");
 }
-setInterval(function() {
-	// Pull the repo
+setInterval(async function() {
 	if(!runningLocal) {
 		console.log("Updating repo.");
-		var errorHandler = (error: Error, stdout: string, stderr: string) => {
-			if(error) {
-				console.log(stderr);
-			}
-		};
-		exec("cd ~/repo; git fetch origin;", errorHandler);
-		setTimeout(function() {
-			exec("git reset --hard origin/master", errorHandler);
+		try {
+			// Commit metadata only needs fetched objects, not a reset working tree.
+			await execFile("git", ["fetch", "origin"], { cwd: sourceRepo });
 			console.log("Repo update complete.");
-		}, 1000);
+		} catch(error) {
+			console.error("Repo update failed:", error);
+		}
 	}
 }, 60000);
 
@@ -83,8 +82,8 @@ export async function buildsArtifactGet(latest: boolean, artifact: string): Prom
 							// Not all builds have meta info
 							console.log(e);
 						}
-						if(sha && sha.match(/[a-z0-9]{40}/)) {
-							const { stdout, stderr } = await exec("cd ~/repo; git log -1 " + sha);
+						if(typeof sha === "string" && /^[a-f0-9]{40}$/i.test(sha)) {
+							const { stdout } = await execFile("git", ["log", "-1", sha], { cwd: sourceRepo });
 							commitDetails = stdout;
 						}
 					}

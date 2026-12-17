@@ -1,15 +1,13 @@
 
-module.exports = {
-    "target": "es2020",
-    "env": {
-        "browser": false,
-        "es2020": true,
-        "node": true
-    },
-    "parser": "@typescript-eslint/parser",
-    "parserOptions": {
-        "project": "tsconfig.json",
-        "sourceType": "module"
+module.exports = [{
+    "files": ["src/**/*.ts", "models/**/*.ts"],
+    "languageOptions": {
+        "parser": require("@typescript-eslint/parser"),
+        "ecmaVersion": 2020,
+        "sourceType": "module",
+        "parserOptions": {
+            "project": "tsconfig.json"
+        }
     },
     "rules": {
         "arrow-parens": [
@@ -31,7 +29,7 @@ module.exports = {
             "smart"
         ],
         "guard-for-in": "error",
-        "id-blacklist": [
+        "id-denylist": [
             "error",
             "any",
             "Number",
@@ -69,7 +67,6 @@ module.exports = {
         "no-new-func": "error",
         "no-new-wrappers": "error",
         "no-redeclare": "error",
-        "no-return-await": "error",
         "no-sequences": "error",
         "no-shadow": [
             "error",
@@ -113,4 +110,4 @@ module.exports = {
         "use-isnan": "error",
         "valid-typeof": "off"
     }
-};
+}];

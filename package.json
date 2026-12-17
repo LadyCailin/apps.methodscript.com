@@ -15,28 +15,28 @@
 	"license": "Unlicense",
 	"private": true,
 	"dependencies": {
-		"@azure/storage-blob": "^12.17.0",
 		"@azure/data-tables": "^13.2.2",
-		"@types/node": "^13.13.4",
+		"@azure/storage-blob": "^12.17.0",
+		"@types/node": "^22.20.8",
 		"@types/uuid": "^7.0.3",
 		"connect": "^3.2.0",
+		"cors": "^2.8.5",
 		"js-yaml": "^3.3.0",
 		"oas3-tools": "^2.2.3",
-		"ts-node": "^8.9.1",
+		"ts-node": "^10.9.2",
 		"typescript": "^5.4.3",
 		"typescriptcollectionsframework": "^4.4.13",
-		"uuid": "^11.1.1",
-		"cors": "^2.8.5"
+		"uuid": "^11.1.1"
 	},
 	"devDependencies": {
-		"@typescript-eslint/parser": "^2.30.0",
-		"eslint": "^6.8.0",
-		"eslint-config-prettier": "^6.11.0"
+		"@typescript-eslint/parser": "^8.76.0",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.2.0"
 	},
 	"overrides": {
 		"qs": "^6.16.0",
-		"body-parser": "^1.20.8",
-		"multer": "^2.3.0",
+		"body-parser": "^1.20.9",
+		"multer": "^2.5.0",
 		"flatted": "^3.3.3",
 		"tmp": "^0.2.6"
 	}

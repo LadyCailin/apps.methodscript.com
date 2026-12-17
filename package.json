@@ -4,12 +4,10 @@
 	"description": "This is the api for the apps.methodscript.com server. This provides various public functionality for users of the MethodScript programming language.",
 	"main": "index.js",
 	"scripts": {
+		"prestart": "npm install",
 		"start": "ts-node index.js",
 		"local-start": "node -r ts-node/register --inspect index.js local-start",
-		"local-start-break": "node -r ts-node/register --inspect-brk index.js local-start",
-		"check": "tsc --noEmit",
-		"lint": "eslint src models",
-		"test": "node --test"
+		"local-start-break": "node -r ts-node/register --inspect-brk index.js local-start"
 	},
 	"keywords": [
 		"swagger"

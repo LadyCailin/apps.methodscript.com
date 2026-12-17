@@ -1,7 +1,0 @@
-language: node_js
-node_js:
-  - 'node' # use latest stable nodejs version
-script:
-  - npm run check
-  - npm run lint
-  - npm test

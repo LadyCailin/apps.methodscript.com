@@ -1,9 +1,56 @@
 #!/bin/bash
+set -euo pipefail
+
+if (( $# == 0 )); then
+	echo "Usage: $0 <restart-and-health-check-command> [arguments...]" >&2
+	exit 2
+fi
 
 cd "$(dirname "$0")"
-pull=$(git pull)
-if [[ "$pull" != "Already up to date." ]]; then
-	screen -S app -X quit
-	npm install
-	./start
+git_dir=$(git rev-parse --absolute-git-dir)
+exec 9>"$git_dir/deployment.lock"
+flock -n 9 || exit 0
+git diff --quiet
+git diff --cached --quiet
+umask 077
+upstream_file="$git_dir/deployment-upstream"
+if [[ ! -s "$upstream_file" ]]; then
+	git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' > "$upstream_file"
 fi
+upstream=$(cat "$upstream_file")
+remote=${upstream%%/*}
+git fetch "$remote"
+revision=$(git rev-parse --verify "${upstream}^{commit}")
+marker="$git_dir/deployed-revision"
+if [[ -f "$marker" && "$(cat "$marker")" == "$revision" \
+	&& "$(git rev-parse HEAD)" == "$revision" && -d node_modules ]]; then
+	exit 0
+fi
+
+staging=$(mktemp -d "$git_dir/deployment.XXXXXXXX")
+git archive "$revision" | tar -x -C "$staging"
+if ! npm ci --prefix "$staging" --omit=dev --ignore-scripts --no-audit --no-fund; then
+	echo "Dependency installation failed. Retry with the same deployment command." >&2
+	exit 1
+fi
+
+previous="$staging/previous-node_modules"
+previous_revision=$(git rev-parse HEAD)
+git switch --detach "$revision"
+if [[ -e node_modules ]]; then
+	mv node_modules "$previous"
+fi
+mv "$staging/node_modules" node_modules
+if ! "$@"; then
+	mv node_modules "$staging/failed-node_modules"
+	if [[ -d "$previous" ]]; then
+		mv "$previous" node_modules
+	fi
+	git switch --detach "$previous_revision"
+	"$@" || echo "The rollback health check also failed." >&2
+	echo "Deployment failed; retry after resolving the error. Artifacts: $staging" >&2
+	exit 1
+fi
+printf '%s\n' "$revision" > "$marker.tmp"
+mv "$marker.tmp" "$marker"
+echo "Deployment completed. Previous dependencies: $previous"
